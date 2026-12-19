@@ -2,7 +2,7 @@
   "name": "product-catalog",
   "private": true,
   "scripts": {
-    "start": "node backend/server.js"
+    "start": "node dev.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

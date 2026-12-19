@@ -25,15 +25,18 @@ Product Catalog is a full-stack web application built with HTML, CSS, JavaScript
 ```text
 C:.
 │   .gitignore
-│   index.js
+│   app.js
+│   dev.js
 │   package.json
 │   package-lock.json
 │   README.md
 │   SRS.md
+│   vercel.json
 │
 ├───backend
 │   │   .env                       # Local credentials; do not commit
 │   │   .env.example
+│   │   index.js
 │   │   package-lock.json
 │   │   package.json
 │   │   server.js
@@ -110,14 +113,14 @@ Visit **http://localhost:3000**. Express serves the frontend and API from the sa
 
 ## Deploy to Vercel
 
-The app is configured as a single Express application for Vercel. Vercel serves the static pages and assets from `public/` and runs the API through the root `index.js` entry point. Product data still requires a separate, managed PostgreSQL database; Vercel does not host the database for this project.
+The repository uses two Vercel services: `app` uses the Express entrypoint `app.js` to serve static pages and assets from `public/`, while `backend` runs the API from `backend/index.js`. The root `vercel.json` routes `/api/*` to `backend` and all other public paths to `app`. The browser calls the API through the public `/api` path, so there is no server-to-server service binding in this setup. Product data still requires a separate, managed PostgreSQL database; Vercel does not host the database for this project.
 
 1. Create a PostgreSQL database with a managed provider and run `database/schema.sql` once using that provider's SQL console.
-2. In Vercel, import this GitHub repository. Keep the **Root Directory** set to the repository root; Vercel should detect the Express app automatically.
+2. In Vercel, import this GitHub repository and keep the **Root Directory** set to the repository root so Vercel can read the multi-service `vercel.json`.
 3. Add these environment variables to the Vercel project:
    - `DATABASE_URL`: the managed database's PostgreSQL connection string. Prefer the provider's pooled connection URL for serverless deployments when available.
    - `DB_SSL`: `true` (TLS certificate verification remains enabled).
-4. Deploy the project. Set the same variables for each Vercel environment you use, then redeploy after changing them.
+4. Deploy the project. Set the same database variables for each Vercel environment you use, then redeploy after changing them.
 
 For local development with a managed database, use those same `DATABASE_URL` and `DB_SSL` settings in `backend\.env`. The existing `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` settings remain available for local PostgreSQL.
 
