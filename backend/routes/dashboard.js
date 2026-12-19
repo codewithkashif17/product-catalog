@@ -1,12 +1,12 @@
-const express = require('express');
-const db = require('../config/db');
+const express = require("express");
+const db = require("../config/db");
 
 const router = express.Router();
 
 const LOW_STOCK_LIMIT = 5;
 
 // GET dashboard numbers
-router.get('/', async (req, res) => {
+router.get("/", async (req, res) => {
   const totals = await db.query(`
     SELECT
       (SELECT COUNT(*) FROM products)::int AS total_products,
@@ -15,8 +15,8 @@ router.get('/', async (req, res) => {
       (SELECT COALESCE(SUM(price * stock), 0) FROM products)::float AS stock_value`);
 
   const lowStock = await db.query(
-    'SELECT id, name, stock FROM products WHERE stock <= $1 ORDER BY stock',
-    [LOW_STOCK_LIMIT]
+    "SELECT id, name, stock FROM products WHERE stock <= $1 ORDER BY stock",
+    [LOW_STOCK_LIMIT],
   );
 
   const perCategory = await db.query(`
