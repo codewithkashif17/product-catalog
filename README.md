@@ -25,6 +25,9 @@ Product Catalog is a full-stack web application built with HTML, CSS, JavaScript
 ```text
 C:.
 │   .gitignore
+│   index.js
+│   package.json
+│   package-lock.json
 │   README.md
 │   SRS.md
 │
@@ -51,7 +54,7 @@ C:.
 ├───database
 │       schema.sql
 │
-└───frontend
+└───public
     │   dashboard.html
     │   index.html
     │   manage.html
@@ -86,15 +89,16 @@ psql -U postgres -d product_catalog -f database/schema.sql
 
 Alternatively, create the database and run `database/schema.sql` using pgAdmin.
 
-### 2. Configure and start the backend
+### 2. Configure and start the application
+
+From the project root, install the project dependencies:
 
 ```powershell
-Set-Location backend
 npm install
-Copy-Item .env.example .env
+Copy-Item backend\.env.example backend\.env
 ```
 
-Edit `backend\.env` with the connection details for your local PostgreSQL instance. The settings are `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. Keep real credentials in `.env`, not in source files or GitHub.
+Edit `backend\.env` with the connection details for your local PostgreSQL instance. The settings are `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. For a managed PostgreSQL database, set `DATABASE_URL` and `DB_SSL=true`. Keep real credentials in `.env` or your hosting provider's environment settings, not in source files or GitHub.
 
 ```powershell
 npm start
@@ -103,6 +107,19 @@ npm start
 ### 3. Open the application
 
 Visit **http://localhost:3000**. Express serves the frontend and API from the same origin. You can also use VS Code Live Server on port **5500** while the backend is running on port **3000**; the frontend sends its API requests to the backend automatically.
+
+## Deploy to Vercel
+
+The app is configured as a single Express application for Vercel. Vercel serves the static pages and assets from `public/` and runs the API through the root `index.js` entry point. Product data still requires a separate, managed PostgreSQL database; Vercel does not host the database for this project.
+
+1. Create a PostgreSQL database with a managed provider and run `database/schema.sql` once using that provider's SQL console.
+2. In Vercel, import this GitHub repository. Keep the **Root Directory** set to the repository root; Vercel should detect the Express app automatically.
+3. Add these environment variables to the Vercel project:
+   - `DATABASE_URL`: the managed database's PostgreSQL connection string. Prefer the provider's pooled connection URL for serverless deployments when available.
+   - `DB_SSL`: `true` (TLS certificate verification remains enabled).
+4. Deploy the project. Set the same variables for each Vercel environment you use, then redeploy after changing them.
+
+For local development with a managed database, use those same `DATABASE_URL` and `DB_SSL` settings in `backend\.env`. The existing `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` settings remain available for local PostgreSQL.
 
 ## Frontend modules
 
